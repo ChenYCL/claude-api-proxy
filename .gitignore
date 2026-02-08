@@ -1,0 +1,18 @@
+# Credentials (NEVER commit)
+.auth_token
+.admin_creds
+
+# OAuth tokens
+auths/
+
+# Logs
+logs/
+
+# SSL certificates
+ssl/
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db

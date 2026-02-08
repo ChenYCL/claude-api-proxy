@@ -1,0 +1,25 @@
+# CLIProxyAPI Configuration
+# Docs: https://help.router-for.me
+
+host: ""
+port: 8317
+auth-dir: "/root/.cli-proxy-api"
+
+# API Keys: leave empty, auth handled by nginx
+api-keys: []
+
+remote-management:
+  allow-remote: false
+  secret-key: ""
+
+# Claude Code
+claude:
+  strict-mode: false   # false=prepend Claude Code prompt (OpenClaw compatible)
+  cloak: "auto"        # auto|always|never
+
+debug: false
+logging-to-file: true
+log-dir: "/CLIProxyAPI/logs"
+request-retry: 3
+usage-statistics-enabled: true
+streaming-keep-alive: 30

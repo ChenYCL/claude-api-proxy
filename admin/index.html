@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Claude API Gateway</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f172a;--s:#1e293b;--s2:#334155;--t:#f1f5f9;--t2:#94a3b8;--a:#6366f1;--g:#22c55e;--r:#ef4444;--y:#eab308;--b:#475569}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+.hdr{background:var(--s);border-bottom:1px solid var(--b);padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:20px;font-weight:600}.hdr h1 span{color:var(--a)}
+.badge{padding:4px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.badge.g{background:rgba(34,197,94,.15);color:var(--g)}.badge.r{background:rgba(239,68,68,.15);color:var(--r)}
+.cnt{max-width:960px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px}
+.card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:20px}
+.card-t{font-size:13px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.card-v{font-size:24px;font-weight:700}.card-sub{font-size:13px;color:var(--t2);margin-top:4px}
+.sec{margin-bottom:24px}.sec-t{font-size:16px;font-weight:600;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--b);font-size:14px}
+th{color:var(--t2);font-weight:500;font-size:12px;text-transform:uppercase}
+.mono{font-family:'SF Mono',monospace;font-size:13px}
+.cb{background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:16px;font-family:monospace;font-size:13px;line-height:1.6;overflow-x:auto;position:relative;white-space:pre-wrap}
+.cpb{position:absolute;top:8px;right:8px;background:var(--s2);border:1px solid var(--b);color:var(--t);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.cpb:hover{background:var(--a)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:500;text-decoration:none;transition:.2s}
+.btn-p{background:var(--a);color:#fff}.btn-g{background:var(--g);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.g{background:var(--g)}.dot.r{background:var(--r)}
+#lo{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100}
+.lb{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:32px;width:360px}
+.lb h2{margin-bottom:20px;text-align:center}
+.lb input{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--b);background:var(--s2);color:var(--t);font-size:14px;margin-bottom:12px}
+.lb .btn{width:100%;justify-content:center}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--g);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="lo"><div class="lb"><h2>Claude API Gateway</h2>
+<input type="text" id="lu" placeholder="Username" value="admin">
+<input type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+<button class="btn btn-p" onclick="login()">Login</button>
+<p id="le" style="color:var(--r);text-align:center;margin-top:12px;font-size:13px;display:none"></p></div></div>
+<div id="app" style="display:none">
+<div class="hdr"><h1><span>Claude API</span> Gateway</h1>
+<div style="display:flex;align-items:center;gap:12px"><span id="ab" class="badge r">...</span><button class="btn btn-p" onclick="refresh()">Refresh</button><button class="btn" style="background:var(--r);color:#fff" onclick="logout()">Logout</button></div></div>
+<div class="cnt">
+<div class="grid">
+<div class="card"><div class="card-t">CLIProxyAPI</div><div class="card-v" id="proxy-status"><span class="dot g"></span> Running</div><div class="card-sub">Port 8317 | Go</div></div>
+<div class="card"><div class="card-t">Providers</div><div class="card-v" id="pv">-</div><div class="card-sub">Claude Sonnet / Opus</div></div>
+<div class="card"><div class="card-t">Nginx SSL</div><div class="card-v"><span class="dot g"></span> Active</div><div class="card-sub" id="nt"></div></div>
+</div>
+<div class="sec"><div class="sec-t">Available Models</div><div class="card"><table><thead><tr><th>Model</th><th>ID</th><th>API Format</th></tr></thead><tbody>
+<tr><td>Sonnet 4</td><td class="mono">claude-sonnet-4-20250514</td><td>OpenAI / Anthropic</td></tr>
+<tr><td>Opus 4.5</td><td class="mono">claude-opus-4-5-20251101</td><td>OpenAI / Anthropic</td></tr>
+<tr><td>Opus 4.6</td><td class="mono">claude-opus-4-6</td><td>OpenAI / Anthropic</td></tr>
+</tbody></table></div></div>
+<div class="sec"><div class="sec-t">Connection Examples</div>
+<div style="margin-bottom:12px"><strong style="font-size:13px;color:var(--t2)">Claude Code (Anthropic API)</strong>
+<div class="cb"><button class="cpb" onclick="cp('s1')">Copy</button><code id="s1">export ANTHROPIC_BASE_URL=https://SETUP_DOMAIN
+export ANTHROPIC_API_KEY=SETUP_AUTH_TOKEN
+claude</code></div></div>
+<div style="margin-bottom:12px"><strong style="font-size:13px;color:var(--t2)">OpenClaw (OpenAI API)</strong>
+<div class="cb"><button class="cpb" onclick="cp('s2')">Copy</button><code id="s2">gateway:
+  provider: openai
+  base_url: https://SETUP_DOMAIN/v1
+  api_key: SETUP_AUTH_TOKEN
+  model: claude-sonnet-4-20250514</code></div></div>
+<div style="margin-bottom:12px"><strong style="font-size:13px;color:var(--t2)">cURL (OpenAI format)</strong>
+<div class="cb"><button class="cpb" onclick="cp('s3')">Copy</button><code id="s3">curl https://SETUP_DOMAIN/v1/chat/completions \
+  -H "Authorization: Bearer SETUP_AUTH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"claude-sonnet-4-20250514","messages":[{"role":"user","content":"hello"}],"max_tokens":100}'</code></div></div>
+<div style="margin-bottom:12px"><strong style="font-size:13px;color:var(--t2)">cURL (Anthropic format)</strong>
+<div class="cb"><button class="cpb" onclick="cp('s4')">Copy</button><code id="s4">curl https://SETUP_DOMAIN/v1/messages \
+  -H "x-api-key: SETUP_AUTH_TOKEN" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"claude-sonnet-4-20250514","messages":[{"role":"user","content":"hello"}],"max_tokens":100}'</code></div></div>
+</div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+let auth='';const B=location.origin;
+function login(){const u=$('lu').value,p=$('lp').value;auth='Basic '+btoa(u+':'+p);
+fetch(B+'/admin/api/health',{headers:{Authorization:auth}}).then(r=>{if(r.status===401)throw new Error('Wrong');return r.json()}).then(()=>{
+$('lo').style.display='none';$('app').style.display='block';localStorage.setItem('a',auth);refresh()}).catch(e=>{$('le').textContent='Login failed';$('le').style.display='block'})}
+function logout(){localStorage.removeItem('a');auth='';location.reload()}
+const sv=localStorage.getItem('a');if(sv){auth=sv;fetch(B+'/admin/api/health',{headers:{Authorization:auth}}).then(r=>{if(r.ok){$('lo').style.display='none';$('app').style.display='block';refresh()}}).catch(()=>{})}
+async function refresh(){try{const h=await(await fetch(B+'/admin/api/health',{headers:{Authorization:auth}})).json();$('nt').textContent=h.ts||'';$('ab').className='badge g';$('ab').textContent='Online';$('pv').textContent='Claude';$('proxy-status').innerHTML='<span class="dot g"></span> Running'}catch(e){$('ab').className='badge r';$('ab').textContent='Offline';$('proxy-status').innerHTML='<span class="dot r"></span> Error'}}
+function cp(id){navigator.clipboard.writeText($(id).textContent).then(()=>toast('Copied!'))}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function $(id){return document.getElementById(id)}
+setInterval(refresh,60000);
+</script>
+</body>
+</html>
