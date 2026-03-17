@@ -5,8 +5,9 @@ host: ""
 port: 8317
 auth-dir: "/root/.cli-proxy-api"
 
-# API Keys: leave empty, auth handled by nginx
-api-keys: []
+# API Keys (replace with your own token, e.g. output of: openssl rand -hex 32)
+api-keys:
+  - "YOUR_API_KEY"
 
 remote-management:
   allow-remote: false
@@ -14,8 +15,9 @@ remote-management:
 
 # Claude Code
 claude:
-  strict-mode: false   # false=prepend Claude Code prompt (OpenClaw compatible)
-  cloak: "auto"        # auto|always|never
+  strict-mode: false    # false=prepend Claude Code prompt (OpenClaw compatible)
+  cloak: "always"       # always=permanently impersonate Claude Code CLI to upstream
+  cache-user-id: true   # reuse same user_id per API key (looks more human)
 
 debug: false
 logging-to-file: true
